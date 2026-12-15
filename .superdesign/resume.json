@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/": {
+      "targetKind": "new-ui",
+      "projectId": "115a033f-c595-41fc-a029-f5c000870679",
+      "activeDraftId": "b385b342-f613-4187-a750-6c0f5c3508df",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "73d6b4c6eeb645828e3fe2a8bba76953b5e5104817c5d097c898b37c9f95c609"
+      },
+      "drafts": {
+        "b385b342-f613-4187-a750-6c0f5c3508df": {
+          "title": "Listagem de ofertas (desktop)",
+          "visualDirection": "caçador/radar: lima sobre grafite, tema escuro; logo Etiqueta na mira; desconto em 4 faixas de cor (P9)"
+        }
+      },
+      "referenceIds": [
+        "brand-logo-marca.svg"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "brand-logo-marca.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca.svg/logo-marca.svg",
+          "sourcePath": ".superdesign/brand/logo-marca.svg"
+        },
+        "logoClaro": {
+          "assetKey": "brand-logo-marca-claro.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca-claro.svg/logo-marca-claro.svg",
+          "sourcePath": ".superdesign/brand/logo-marca-claro.svg"
+        }
+      }
+    },
+    "logo": {
+      "targetKind": "graphic",
+      "projectId": "115a033f-c595-41fc-a029-f5c000870679",
+      "activeDraftId": "acf1fff6-6c0b-435d-b503-bfc8c5adcacf",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "73d6b4c6eeb645828e3fe2a8bba76953b5e5104817c5d097c898b37c9f95c609"
+      },
+      "drafts": {
+        "acf1fff6-6c0b-435d-b503-bfc8c5adcacf": {
+          "title": "Logo — 4 conceitos",
+          "visualDirection": "Mira G, Etiqueta na mira, Radar, Colchetes GH",
+          "escolhido": "Substituído pela logo enviada pelo dono (mira + G + direcional), recriada em SVG em .superdesign/brand/"
+        }
+      }
+    },
+    "/ (celular)": {
+      "targetKind": "new-ui",
+      "projectId": "115a033f-c595-41fc-a029-f5c000870679",
+      "activeDraftId": "b59991ab-2762-423e-ad53-c6f63dabc551",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "73d6b4c6eeb645828e3fe2a8bba76953b5e5104817c5d097c898b37c9f95c609"
+      },
+      "drafts": {
+        "b59991ab-2762-423e-ad53-c6f63dabc551": {
+          "title": "Listagem (celular) com gaveta de filtros",
+          "visualDirection": "caçador/radar; logo Etiqueta na mira; faixas de desconto"
+        }
+      },
+      "referenceIds": [
+        "brand-logo-marca.svg"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "brand-logo-marca.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca.svg/logo-marca.svg",
+          "sourcePath": ".superdesign/brand/logo-marca.svg"
+        },
+        "logoClaro": {
+          "assetKey": "brand-logo-marca-claro.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca-claro.svg/logo-marca-claro.svg",
+          "sourcePath": ".superdesign/brand/logo-marca-claro.svg"
+        }
+      },
+      "sourceDraftId": "b385b342-f613-4187-a750-6c0f5c3508df"
+    },
+    "/jogo/[id]/[slug]": {
+      "targetKind": "new-ui",
+      "projectId": "115a033f-c595-41fc-a029-f5c000870679",
+      "activeDraftId": "cce471c5-51ae-4db1-95b3-77da70903812",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "73d6b4c6eeb645828e3fe2a8bba76953b5e5104817c5d097c898b37c9f95c609"
+      },
+      "drafts": {
+        "cce471c5-51ae-4db1-95b3-77da70903812": {
+          "title": "Página do jogo (desktop)",
+          "visualDirection": "caçador/radar; logo Etiqueta na mira; faixas de desconto"
+        }
+      },
+      "referenceIds": [
+        "brand-logo-marca.svg"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "brand-logo-marca.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca.svg/logo-marca.svg",
+          "sourcePath": ".superdesign/brand/logo-marca.svg"
+        },
+        "logoClaro": {
+          "assetKey": "brand-logo-marca-claro.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca-claro.svg/logo-marca-claro.svg",
+          "sourcePath": ".superdesign/brand/logo-marca-claro.svg"
+        }
+      },
+      "sourceDraftId": "b385b342-f613-4187-a750-6c0f5c3508df"
+    },
+    "/gratis": {
+      "targetKind": "new-ui",
+      "projectId": "115a033f-c595-41fc-a029-f5c000870679",
+      "activeDraftId": "aec2bf03-4a1f-4813-9619-371b00473614",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "73d6b4c6eeb645828e3fe2a8bba76953b5e5104817c5d097c898b37c9f95c609"
+      },
+      "drafts": {
+        "aec2bf03-4a1f-4813-9619-371b00473614": {
+          "title": "Grátis agora (desktop)",
+          "visualDirection": "caçador/radar; logo Etiqueta na mira; faixas de desconto"
+        }
+      },
+      "referenceIds": [
+        "brand-logo-marca.svg"
+      ],
+      "brandAssets": {
+        "logo": {
+          "assetKey": "brand-logo-marca.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca.svg/logo-marca.svg",
+          "sourcePath": ".superdesign/brand/logo-marca.svg"
+        },
+        "logoClaro": {
+          "assetKey": "brand-logo-marca-claro.svg",
+          "url": "https://vgbujcuwptvheqijyjbe.supabase.co/storage/v1/object/public/hmac-uploads/projects/115a033f-c595-41fc-a029-f5c000870679/brand-assets/brand-logo-marca-claro.svg/logo-marca-claro.svg",
+          "sourcePath": ".superdesign/brand/logo-marca-claro.svg"
+        }
+      },
+      "sourceDraftId": "b385b342-f613-4187-a750-6c0f5c3508df"
+    }
+  }
+}

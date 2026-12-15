@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Game Hunter BR">
+  <!-- Mira: anel com 4 aberturas onde passam os traços -->
+  <circle cx="50" cy="50" r="37" fill="none" stroke="#B8F33A" stroke-width="5"
+          stroke-dasharray="49.11 9" stroke-dashoffset="53.61"/>
+  <g stroke="#B8F33A" stroke-width="5">
+    <line x1="50" y1="6" x2="50" y2="21"/><line x1="50" y1="79" x2="50" y2="94"/>
+    <line x1="6" y1="50" x2="21" y2="50"/><line x1="79" y1="50" x2="94" y2="50"/>
+  </g>
+  <!-- G chanfrado -->
+  <path fill="#E8EDE9" d="M31 31.5 H79 L74 42 H36 L32.5 45.5 V61.5 L36 65 H59.5 V62.5 H54.5 V53.5 H69 V71 L64.5 75.5 H31 L23 67.5 V39.5 Z"/>
+  <!-- Direcional -->
+  <g fill="#B8F33A">
+      <rect x="40.40" y="44.40" width="5.8" height="5.8" rx="1.2"/>
+      <rect x="40.40" y="57.00" width="5.8" height="5.8" rx="1.2"/>
+      <rect x="34.10" y="50.70" width="5.8" height="5.8" rx="1.2"/>
+      <rect x="46.70" y="50.70" width="5.8" height="5.8" rx="1.2"/>
+  </g>
+</svg>
