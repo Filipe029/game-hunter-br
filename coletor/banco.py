@@ -311,6 +311,23 @@ select o.id, o.preco_atual, o.preco_original, o.desconto_pct,
     or ultimo.desconto_pct is distinct from o.desconto_pct
 """
 
+# Preço atual em R$ da oferta = valor em R$ do seu último registro no histórico.
+# Fixo entre mudanças de preço, para não oscilar com o câmbio (migração 3).
+_SQL_PRECO_BRL_OFERTAS = """
+update ofertas o
+   set preco_brl = (select h.preco_brl from historico_precos h
+                     where h.oferta_id = o.id
+                     order by h.registrado_em desc, h.id desc limit 1)
+ where exists (select 1 from tmp_ofertas t
+                where t.loja_id = o.loja_id and t.id_externo = o.id_externo)
+"""
+
+# Menor preço histórico dos jogos desta coleta (RN04, decisão P10)
+_SQL_MENOR_PRECO = """
+select atualizar_menor_preco(array(select distinct jogo_id from tmp_ofertas
+                                    where jogo_id is not null))
+"""
+
 _SQL_AUSENTES = """
 update ofertas o
    set ausencias = ausencias + 1, atualizado_em = now()
@@ -381,6 +398,8 @@ def gravar_ofertas(conn: psycopg.Connection, fonte: str, ofertas: Sequence[Ofert
             cur.execute(_SQL_LIGAR_POR_TITULO)
             cur.execute(_SQL_OFERTAS, params)
             cur.execute(_SQL_HISTORICO)
+            cur.execute(_SQL_PRECO_BRL_OFERTAS)
+            cur.execute(_SQL_MENOR_PRECO)
             if encerrar_ausentes:
                 cur.execute(_SQL_AUSENTES, params)
             cur.execute(_SQL_ENCERRAR, params)
