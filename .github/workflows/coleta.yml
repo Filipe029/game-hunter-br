@@ -1,0 +1,40 @@
+name: Coleta de promoções
+
+on:
+  schedule:
+    # Horários em UTC. 18:30 UTC = 14:30 em Porto Velho (logo após a virada das
+    # promoções da Steam); 02:00 UTC = 22:00 em Porto Velho.
+    # O GitHub pode atrasar execuções agendadas em alguns minutos.
+    - cron: "30 18 * * *"
+    - cron: "0 2 * * *"
+  workflow_dispatch:          # botão "Run workflow" para coleta manual (RF05)
+    inputs:
+      max_paginas:
+        description: "Limite de páginas por categoria (vazio = todas)"
+        required: false
+        default: ""
+
+concurrency:
+  group: coleta
+  cancel-in-progress: false
+
+jobs:
+  steam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Coletar Steam
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -n "${{ inputs.max_paginas }}" ]; then
+            python -m coletor steam --max-paginas "${{ inputs.max_paginas }}"
+          else
+            python -m coletor steam
+          fi
