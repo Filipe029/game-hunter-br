@@ -9,10 +9,10 @@ Sistema web para coletar, consultar e acompanhar promoções de jogos de PC, com
 
 | Item | Informação |
 |---|---|
-| Versão | 1.1 |
+| Versão | 1.2 |
 | Data | 15/12/2026 |
 | Autor | Filipe Farias Brasil de Oliveira |
-| Situação | Pendências P1 a P5 decididas em 15/12/2026 (seção 11) |
+| Situação | Decisões P1 a P6 tomadas; pendência P7 aberta (seção 11) |
 | Nome do sistema | Game Hunter BR |
 
 ## Sumário
@@ -223,7 +223,7 @@ Tabelas principais. Campos de controle (`criado_em`, `atualizado_em`) existem em
 |---|---|---|
 | `jogos` | id, titulo, titulo_normalizado, steam_app_id, tipo (jogo/dlc), descricao, generos, tags, plataformas, steam_deck, imagens, video, requisitos_minimos, avaliacoes_qtd, avaliacoes_pct, detalhes_atualizados_em | Um registro por jogo, independente da loja |
 | `lojas` | id, nome, moeda, id_cheapshark | Steam, Epic, GOG, Humble... |
-| `ofertas` | id, jogo_id, loja_id, id_externo, url, moeda, preco_original, preco_atual, desconto_pct, expira_em, ativa, primeira_vez_em, ultima_vez_em | Única por loja + id_externo |
+| `ofertas` | id, jogo_id, loja_id, id_externo, fonte, url, moeda, preco_original, preco_atual, desconto_pct, expira_em, ativa, primeira_vez_em, ultima_vez_em | Única por loja + id_externo. `fonte` (steam, cheapshark, epic, gamerpower): ausência e encerramento contam por fonte (RN05) |
 | `historico_precos` | id, oferta_id, preco, desconto_pct, preco_brl, registrado_em | Só grava quando o preço muda (RN03) |
 | `cotacoes` | data, usd_brl | Uma por dia |
 | `perfis` | usuario_id, nome, idioma, tema, alerta_email, alerta_push, steam_id | Ligada ao usuário do Supabase Auth |
@@ -239,11 +239,11 @@ Tabelas principais. Campos de controle (`criado_em`, `atualizado_em`) existem em
 | Fonte | O que fornece | Moeda | Cuidados |
 |---|---|---|---|
 | Steam: busca de promoções | Todas as promoções, avaliações e popularidade | R$ | Não é API oficial: o formato pode mudar. Exige pausa entre páginas. |
-| Steam: página e detalhes do jogo | Descrição, gêneros, plataformas, imagens, requisitos e prazo da promoção | R$ | Limite de requisições: por isso o enriquecimento é gradual (RF08). |
-| CheapShark | Ofertas de Epic, GOG, Humble, Fanatical e outras lojas | US$ | Paginação de 60 itens. Não informa o prazo das promoções. |
+| Steam: página e detalhes do jogo | Descrição, gêneros, categorias, plataformas, Steam Deck, imagens, vídeo e requisitos | R$ | Limite de requisições: por isso o enriquecimento é gradual (RF08). O prazo da promoção não vem pela API (pendência P7). |
+| CheapShark | Ofertas de Epic, GOG, Fanatical e outras lojas | US$ | Paginação de 60 itens e no máximo 50 páginas por consulta: a busca é feita loja por loja. Às vezes demora a responder. Não informa o prazo das promoções. A Humble Store consta como inativa (dez/2026). |
 | Epic: jogos grátis | Jogos grátis da semana, com prazo | R$ | API pública usada pelo site da Epic. |
 | GamerPower | Jogos grátis em várias plataformas, com prazo | US$ (estimado) | Fuso do prazo não documentado. |
-| Cotação do dólar | USD → BRL do dia | — | Usar uma API gratuita de câmbio. |
+| Cotação do dólar | USD → BRL do dia | — | Banco Central (SGS, série 1: dólar comercial, venda), grátis e sem chave. Só há cotação em dias úteis: vale a do último dia útil. |
 
 ## 8. Restrições dos planos gratuitos
 
@@ -290,6 +290,13 @@ Limites verificados em 15/12/2026. Eles decidem até onde o sistema cresce sem c
 | P3 | Repositório público ou privado? | Público. Chaves e senhas ficam nos secrets do GitHub e da Vercel, nunca no código. |
 | P4 | Remetente dos e-mails. | Adiado. Alertas só por notificação. Para a fase pública, opção grátis: domínio do GitHub Student Developer Pack + Resend. |
 | P5 | Limites por usuário (RN12). | Mantidos: 1.000 jogos na lista e 20 coleções, revisados com o uso real. |
+| P6 | De onde vêm as tags dos jogos (RF08, RF14)? | Das categorias da API da Steam (Um jogador, Cooperativo, Suporte a controle...). As tags da comunidade (Roguelike, Mundo aberto...) só existem na página HTML de cada jogo e ficam para depois. |
+
+**Pendências**
+
+| ID | Questão | Situação |
+|---|---|---|
+| P7 | Prazo das promoções da Steam (`expira_em`). | A API de detalhes não informa o prazo; ele só aparece na página do jogo. Necessário para o alerta "termina em menos de 24 horas" (RF34c, RN08). Decidir até a etapa 5. |
 
 ## 12. Referências
 

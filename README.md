@@ -1,24 +1,33 @@
 # 🎯 Game Hunter BR
 
-Caça promoções de jogos de PC: coleta **todas** as promoções da Steam (e, nas
-próximas etapas, Epic, GOG, Humble, Fanatical e jogos grátis), guarda o
+Caça promoções de jogos de PC: coleta **todas** as promoções da Steam, das lojas
+cobertas pelo CheapShark (Epic, GOG, Fanatical…) e os jogos grátis, guarda o
 **histórico de preços** e mostra tudo num site com busca e filtros.
 
-> **Etapa 1 (este código):** banco de dados + coletor da Steam rodando sozinho
-> no GitHub Actions duas vezes por dia.
+> **Etapas 1 e 2 (este código):** banco de dados + coletores rodando sozinhos no
+> GitHub Actions duas vezes por dia. A constituição do projeto é o
+> [REQUISITOS.md](REQUISITOS.md).
 
 ## Como funciona
 
 ```
-GitHub Actions (14:30 e 22:00, horário de Porto Velho)
-   └─ python -m coletor steam
-        ├─ percorre a busca de promoções da Steam (jogos e DLCs, preços em R$)
-        └─ grava no PostgreSQL do Supabase
-             ├─ jogos               (um por jogo)
-             ├─ ofertas             (preço atual, desconto, ativa/encerrada)
-             ├─ historico_precos    (só quando o preço muda)
-             └─ execucoes_coleta    (registro de cada coleta)
+GitHub Actions (14:30 e 22:00, horário de Porto Velho), um job por fonte:
+   ├─ cambio      cotação do dólar do Banco Central
+   │    └─ cheapshark   ofertas das outras lojas, em US$ (loja por loja)
+   ├─ steam       busca de promoções da Steam (jogos e DLCs, em R$)
+   │    └─ detalhes     descrição, gêneros, imagens… de até 300 jogos por rodada
+   └─ gratis      jogos grátis da Epic e do GamerPower
+          ↓
+   PostgreSQL do Supabase
+     ├─ jogos               (um por jogo, ligado entre lojas pelo AppID ou pelo título)
+     ├─ lojas / ofertas     (preço atual, desconto, prazo, ativa/encerrada)
+     ├─ historico_precos    (só quando o preço muda; com o valor em R$)
+     ├─ cotacoes            (dólar do dia)
+     └─ execucoes_coleta    (registro de cada coleta, por fonte)
 ```
+
+A falha de uma fonte não para as outras: cada job falha sozinho e o GitHub
+avisa por e-mail.
 
 Regras principais:
 
@@ -28,7 +37,11 @@ Regras principais:
 - Se uma coleta trouxer menos da metade dos itens da média recente, ela é marcada
   como **alerta**, não encerra nada e a execução falha no GitHub (que te avisa por e-mail).
 - Pacotes, coleções e trilhas sonoras são ignorados.
-- Valores em dinheiro ficam em **centavos** (ex.: `17160` = R$ 171,60).
+- Valores em dinheiro ficam em **centavos**, na moeda da oferta (ex.: `17160` = R$ 171,60).
+  Ofertas em dólar ganham no histórico o valor em R$ pela cotação do dia.
+- Jogos grátis com prazo são encerrados quando o prazo vence.
+- Os detalhes dos jogos vêm aos poucos (a Steam limita as requisições): os mais
+  populares primeiro, e cada jogo é atualizado de novo a cada 30 dias.
 
 ## Passo a passo para colocar no ar
 
@@ -38,6 +51,8 @@ Regras principais:
    (região **South America (São Paulo)**). Guarde a senha do banco.
 2. Abra **SQL Editor → New query**, cole o conteúdo de
    `supabase/migrations/20261215000000_etapa1_coleta.sql` e clique em **Run**.
+   Repita com cada migração seguinte de `supabase/migrations/`, em ordem
+   (ex.: `20261216000000_etapa2_fontes.sql`).
 3. Vá em **Connect** (ou *Project Settings → Database*) e copie a connection
    string do **Session pooler**. Ela funciona no GitHub Actions, que não tem IPv6.
    Troque `[YOUR-PASSWORD]` pela senha do banco.
@@ -59,7 +74,17 @@ python -m coletor steam --max-paginas 2
 
 # Coleta completa (~10 a 15 minutos, por causa da pausa entre páginas):
 python -m coletor steam
+
+# As outras fontes aceitam as mesmas opções (--simular, --max-paginas):
+python -m coletor cheapshark --simular --max-paginas 1
+python -m coletor gratis --simular
+python -m coletor cambio --simular
+python -m coletor detalhes --simular --apps 292030,413150
+python -m coletor detalhes --limite 20        # detalha os 20 próximos da fila
 ```
+
+> Redes corporativas podem bloquear a Steam e o CheapShark. Nesse caso, rode
+> pelo GitHub Actions (passo 3).
 
 ### 3. Subir para o GitHub e agendar
 
@@ -86,8 +111,16 @@ python -m coletor steam
 
 ```sql
 -- Últimas coletas
-select id, status, itens, novas, alteradas, encerradas, inicio, fim, mensagem
+select id, fonte, status, itens, novas, alteradas, encerradas, inicio, fim, mensagem
   from execucoes_coleta order by inicio desc limit 10;
+
+-- Ofertas ativas por fonte
+select fonte, count(*) from ofertas where ativa group by fonte;
+
+-- Grátis agora
+select j.titulo, l.nome as loja, o.expira_em, o.url
+  from ofertas o join jogos j on j.id = o.jogo_id join lojas l on l.id = o.loja_id
+ where o.ativa and o.preco_atual = 0 order by o.expira_em nulls last;
 
 -- 20 promoções mais populares agora
 select j.titulo, o.desconto_pct, o.preco_atual / 100.0 as preco, j.avaliacoes_qtd
@@ -113,20 +146,28 @@ TEST_DATABASE_URL=postgresql://... pytest   # inclui os testes de banco
 apagam e recriam as tabelas. No GitHub, o workflow **Testes** sobe um PostgreSQL
 temporário e roda tudo a cada push.
 
-Se a Steam mudar o formato da página de busca, o teste `tests/test_steam.py`
-quebra. Salve uma resposta nova em `tests/fixtures/steam_busca_pagina.json`
-e ajuste `coletor/fontes/steam.py`.
+Os testes dos leitores usam respostas reais salvas em `tests/fixtures/`. Se uma
+fonte mudar de formato, o teste dela quebra: rode **Actions → Amostras das fontes
+→ Run workflow**, baixe o artifact `amostras`, troque o arquivo em
+`tests/fixtures/` e ajuste o leitor em `coletor/fontes/`.
 
 ## Estrutura
 
 ```
 coletor/
-  __main__.py        comando "python -m coletor steam"
+  __main__.py        comandos "python -m coletor <fonte>"
   config.py          variáveis de ambiente
   http.py            cliente HTTP com pausa e novas tentativas
-  texto.py           normalização de títulos e leitura de preços
+  texto.py           normalização de títulos, preços e HTML
+  modelo.py          formato comum das ofertas de todas as fontes
   banco.py           gravação no PostgreSQL
-  fontes/steam.py    leitor da busca de promoções da Steam
+  amostras.py        captura respostas reais das fontes (para os testes)
+  fontes/
+    steam.py           busca de promoções da Steam
+    steam_detalhes.py  detalhes dos jogos e Steam Deck
+    cheapshark.py      ofertas das outras lojas
+    gratis.py          jogos grátis da Epic e do GamerPower
+    cambio.py          cotação do dólar (Banco Central)
 supabase/migrations/ estrutura do banco
 tests/               testes (pytest)
 .github/workflows/   coleta agendada e testes
@@ -134,8 +175,6 @@ tests/               testes (pytest)
 
 ## Próximas etapas
 
-2. CheapShark (Epic, GOG, Humble, Fanatical…), jogos grátis, cotação do dólar
-   e detalhes dos jogos (descrição, gêneros, imagens)
 3. Site (Next.js) com busca, filtros e gráfico de preços
 4. Login, lista de desejos e coleções
 5. Notificações no celular e no navegador

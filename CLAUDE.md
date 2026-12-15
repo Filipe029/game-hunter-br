@@ -13,7 +13,10 @@
 
 ## Situação atual
 
-Etapa 1 (Fundação): banco no Supabase + coletor da Steam no GitHub Actions. Detalhes no [README.md](README.md).
+Etapa 2 (Demais fontes): coletores da Steam, CheapShark, jogos grátis (Epic e GamerPower), cotação do
+dólar e detalhes dos jogos, um job por fonte no GitHub Actions. Detalhes no [README.md](README.md).
+A rede de trabalho bloqueia a Steam e o CheapShark: teste os leitores com as fixtures e rode as coletas
+pelo GitHub Actions.
 
 ## Convenções
 
