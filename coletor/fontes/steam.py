@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import Iterable, Iterator
 
 from ..http import Cliente
+from ..modelo import Oferta
 from ..texto import limpar_texto, normalizar_titulo, preco_para_centavos
 
 log = logging.getLogger(__name__)
@@ -62,6 +63,15 @@ class OfertaSteam:
     @property
     def imagem(self) -> str:
         return f"https://cdn.cloudflare.steamstatic.com/steam/apps/{self.app_id}/header.jpg"
+
+    def para_oferta(self) -> Oferta:
+        return Oferta(
+            fonte="steam", loja="Steam", id_externo=str(self.app_id), titulo=self.titulo,
+            moeda="BRL", preco_atual=self.preco_atual, desconto_pct=self.desconto_pct,
+            url=self.url, preco_original=self.preco_original, tipo=self.tipo,
+            steam_app_id=self.app_id, imagem=self.imagem, avaliacoes_qtd=self.avaliacoes_qtd,
+            avaliacoes_pct=self.avaliacoes_pct, avaliacoes_rotulo=self.avaliacoes_rotulo,
+        )
 
 
 def url_busca(categoria: int, inicio: int, quantidade: int = ITENS_POR_PAGINA) -> str:

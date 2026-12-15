@@ -31,6 +31,16 @@ def limpar_texto(texto: str | None) -> str | None:
     return limpo or None
 
 
+def html_para_texto(texto: str | None) -> str | None:
+    """Como limpar_texto, mas mantém as quebras de linha de <br>, parágrafos e listas."""
+    if not texto:
+        return None
+    com_quebras = re.sub(r"<br\s*/?>|</p>|</li>|<[uo]l\b[^>]*>", "\n", texto, flags=re.IGNORECASE)
+    linhas = (limpar_texto(linha) for linha in com_quebras.split("\n"))
+    limpo = "\n".join(linha for linha in linhas if linha)
+    return limpo or None
+
+
 def preco_para_centavos(texto: str | None) -> int | None:
     """Converte preços como 'R$429,00', 'R$ 1.234,56' ou '$19.99' em centavos.
 
