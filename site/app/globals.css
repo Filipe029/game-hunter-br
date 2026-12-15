@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* Tema escuro por classe (next-themes coloca "dark" no <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Tokens do sistema de design (.superdesign/design-system.md)
+   Claro em :root, escuro em .dark. Contraste AA nos dois (RNF04).
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #f4f6f2;
+  --surface: #ffffff;
+  --surface-2: #ebefe8;
+  --border: #d5dbd3;
+  --text: #121614;
+  --text-muted: #56605a;
+  --lime: #b8f33a;
+  --lime-hot: #b8f33a;
+  --on-lime: #0e1110;
+  --lime-text: #3f6b00;
+  --lime-soft: #e6f7c8;
+  --lime-soft-border: rgba(63, 107, 0, 0.45);
+  --amber: #8a5a00;
+  --amber-fill: #ffb020;
+  --cyan: #0f6e66;
+  --danger: #b3261e;
+  --grid-dot: rgba(18, 22, 20, 0.07);
+  --logo-g: #121614;
+  --logo-mira: #6db31b;
+  --chart-1: #4d8a00;
+  --chart-2: #0f6e66;
+  --chart-3: #b77700;
+  --chart-4: #6b7570;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0e1110;
+  --surface: #161a18;
+  --surface-2: #1e2421;
+  --border: #2a312d;
+  --text: #e8ede9;
+  --text-muted: #9aa59e;
+  --lime: #b8f33a;
+  --lime-hot: #d4ff5a;
+  --on-lime: #0e1110;
+  --lime-text: #c6ff4d;
+  --lime-soft: rgba(184, 243, 58, 0.16);
+  --lime-soft-border: rgba(184, 243, 58, 0.5);
+  --amber: #ffb020;
+  --amber-fill: #ffb020;
+  --cyan: #4fd1c5;
+  --danger: #ff6b4a;
+  --grid-dot: rgba(184, 243, 58, 0.06);
+  --logo-g: #e8ede9;
+  --logo-mira: #b8f33a;
+  --chart-1: #b8f33a;
+  --chart-2: #4fd1c5;
+  --chart-3: #ffb020;
+  --chart-4: #9aa59e;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-borda: var(--border);
+  --color-texto: var(--text);
+  --color-suave: var(--text-muted);
+  --color-lima: var(--lime);
+  --color-lima-quente: var(--lime-hot);
+  --color-sobre-lima: var(--on-lime);
+  --color-lima-texto: var(--lime-text);
+  --color-lima-suave: var(--lime-soft);
+  --color-ambar: var(--amber);
+  --color-ambar-fundo: var(--amber-fill);
+  --color-ciano: var(--cyan);
+  --color-perigo: var(--danger);
+  --font-sans: var(--fonte-inter);
+  --font-display: var(--fonte-space);
+  --font-mono: var(--fonte-mono);
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  background-color: var(--bg);
+  /* Grade de pontos do "radar" */
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Foco visível em tudo (RNF04) */
+:focus-visible {
+  outline: 2px solid var(--lime-text);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.numero {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selo de desconto "alvo travado": colchetes de mira nos cantos */
+.alvo {
+  position: relative;
+}
+.alvo::before,
+.alvo::after,
+.alvo > .cantos::before,
+.alvo > .cantos::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: var(--colchete, transparent);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+.alvo::before { top: -4px; left: -4px; border-top-width: var(--colchete-largura, 2px); border-left-width: var(--colchete-largura, 2px); }
+.alvo::after { top: -4px; right: -4px; border-top-width: var(--colchete-largura, 2px); border-right-width: var(--colchete-largura, 2px); }
+.alvo > .cantos::before { bottom: -4px; left: -4px; border-bottom-width: var(--colchete-largura, 2px); border-left-width: var(--colchete-largura, 2px); }
+.alvo > .cantos::after { bottom: -4px; right: -4px; border-bottom-width: var(--colchete-largura, 2px); border-right-width: var(--colchete-largura, 2px); }
+
+@keyframes trava-mira {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+.alvo-imperdivel::before,
+.alvo-imperdivel::after,
+.alvo-imperdivel > .cantos::before,
+.alvo-imperdivel > .cantos::after {
+  animation: trava-mira 2.4s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulso {
+  animation: pulso 2s ease-in-out infinite;
+}
+
+@keyframes varredura {
+  to { transform: rotate(360deg); }
+}
+.radar-varredura {
+  animation: varredura 1.4s linear infinite;
+}
+
+@keyframes brilho {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.esqueleto {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: brilho 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
