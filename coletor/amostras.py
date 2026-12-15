@@ -25,6 +25,12 @@ URLS: dict[str, str] = {
                            "?onSale=1&pageSize=60&pageNumber=0"),
     "cheapshark_ofertas_gratis": ("https://www.cheapshark.com/api/1.0/deals"
                                   "?onSale=1&pageSize=60&upperPrice=0"),
+    "cheapshark_ofertas_pagina2": ("https://www.cheapshark.com/api/1.0/deals"
+                                   "?onSale=1&pageSize=60&pageNumber=1"),
+    "cheapshark_ofertas_epic": ("https://www.cheapshark.com/api/1.0/deals"
+                                "?onSale=1&pageSize=60&storeID=25"),
+    "cheapshark_ofertas_gog": ("https://www.cheapshark.com/api/1.0/deals"
+                               "?onSale=1&pageSize=60&storeID=7&pageNumber=3"),
     "epic_gratis": ("https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions"
                     "?locale=pt-BR&country=BR&allowCountries=BR"),
     "gamerpower": "https://www.gamerpower.com/api/giveaways?platform=pc&type=game",
