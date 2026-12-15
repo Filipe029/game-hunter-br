@@ -36,7 +36,11 @@ def coletar_steam(max_paginas: int | None, simular: bool) -> int:
         print(f"\nTotal: {len(ofertas)} ofertas (nada foi gravado: modo --simular).")
         return 0
 
-    conn = banco.conectar(CONFIG.database_url)
+    try:
+        conn = banco.conectar(CONFIG.database_url)
+    except banco.ErroConexao as erro:
+        log.error("%s", erro)
+        return 1
     execucao = banco.iniciar_execucao(conn, "steam")
     try:
         if not ofertas:

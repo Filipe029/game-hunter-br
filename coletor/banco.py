@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Sequence
+from urllib.parse import quote, unquote
 
 import psycopg
 
@@ -18,11 +19,61 @@ class Estatisticas:
     encerradas: int = 0
 
 
+class ErroConexao(RuntimeError):
+    """Falha ao conectar ao banco. A mensagem nunca contém a senha."""
+
+
+def _separar_senha(database_url: str) -> tuple[str, str, str] | None:
+    """Divide a URL em (antes da senha, senha, depois da senha).
+
+    O separador entre credenciais e endereço é o ÚLTIMO "@", para que uma senha
+    com "@" (comum ao copiar do Supabase) não seja confundida com o endereço.
+    """
+    esquema, sep, resto = database_url.partition("://")
+    if not sep:
+        return None
+    credenciais, arroba, endereco = resto.rpartition("@")
+    if not arroba:
+        return None
+    usuario, dois_pontos, senha = credenciais.partition(":")
+    if not dois_pontos:
+        return None
+    return f"{esquema}://{usuario}:", senha, f"@{endereco}"
+
+
+def preparar_url(database_url: str) -> str:
+    """Codifica a senha da URL (ex.: "@" vira "%40"). Senha já codificada não muda."""
+    partes = _separar_senha(database_url)
+    if partes is None:
+        return database_url
+    antes, senha, depois = partes
+    return antes + quote(unquote(senha), safe="") + depois
+
+
+def ocultar_senha(texto: str, database_url: str) -> str:
+    """Troca por **** qualquer forma da senha que apareça no texto."""
+    partes = _separar_senha(database_url)
+    if partes is None:
+        return texto
+    senha = partes[1]
+    formas = {senha, unquote(senha), quote(unquote(senha), safe="")}
+    for forma in sorted(formas, key=len, reverse=True):
+        if forma:
+            texto = texto.replace(forma, "****")
+    return texto
+
+
 def conectar(database_url: str) -> psycopg.Connection:
     if not database_url:
-        raise RuntimeError("Defina a variável DATABASE_URL (veja o README).")
-    # prepare_threshold=None: compatível com o pooler do Supabase
-    return psycopg.connect(database_url, autocommit=False, prepare_threshold=None)
+        raise ErroConexao("Defina a variável DATABASE_URL (veja o README).")
+    try:
+        # prepare_threshold=None: compatível com o pooler do Supabase
+        return psycopg.connect(preparar_url(database_url), autocommit=False,
+                               prepare_threshold=None)
+    except Exception as erro:
+        # "from None": o erro original (que pode citar a URL) não vai para o log
+        raise ErroConexao("Não foi possível conectar ao banco: "
+                          + ocultar_senha(str(erro), database_url)) from None
 
 
 # ----------------------------------------------------------------------
