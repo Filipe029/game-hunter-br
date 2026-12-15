@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any
+from typing import Any, Callable
 
 import httpx
 
@@ -43,6 +43,13 @@ class Cliente:
         self._ultima = time.monotonic()
 
     def get_json(self, url: str, **kwargs: Any) -> Any:
+        return self._buscar(url, lambda resposta: resposta.json(), **kwargs)
+
+    def get(self, url: str, **kwargs: Any) -> httpx.Response:
+        """Resposta completa (corpo e cabeçalhos), com as mesmas pausas e tentativas."""
+        return self._buscar(url, lambda resposta: resposta, **kwargs)
+
+    def _buscar(self, url: str, ler: Callable[[httpx.Response], Any], **kwargs: Any) -> Any:
         ultimo_erro: Exception | None = None
         for tentativa in range(1, self.tentativas + 1):
             self._esperar_vez()
@@ -53,7 +60,7 @@ class Cliente:
                         f"HTTP {resposta.status_code}", request=resposta.request, response=resposta
                     )
                 resposta.raise_for_status()
-                return resposta.json()
+                return ler(resposta)
             except (httpx.TransportError, httpx.HTTPStatusError, ValueError) as erro:
                 ultimo_erro = erro
                 status = getattr(getattr(erro, "response", None), "status_code", None)

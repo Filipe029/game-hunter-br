@@ -11,8 +11,9 @@ import argparse
 import logging
 import sys
 import time
+from pathlib import Path
 
-from . import banco
+from . import amostras, banco
 from .config import CONFIG
 from .fontes import steam
 from .http import Cliente
@@ -91,11 +92,16 @@ def main(argv: list[str] | None = None) -> int:
                          help="Limita as páginas por categoria (testes). Não encerra ofertas.")
     p_steam.add_argument("--simular", action="store_true",
                          help="Só busca e mostra; não grava no banco.")
+    p_amostras = sub.add_parser("amostras",
+                                help="Salva respostas reais das fontes (exemplos para os testes)")
+    p_amostras.add_argument("--destino", type=Path, default=Path("amostras"))
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if args.fonte == "steam":
         return coletar_steam(args.max_paginas, args.simular)
+    if args.fonte == "amostras":
+        return 1 if amostras.capturar(args.destino) else 0
     return 2
 
 

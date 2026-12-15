@@ -1,0 +1,25 @@
+name: Amostras das fontes
+
+# Salva respostas reais de cada fonte para usar como exemplo nos testes.
+# Rode à mão (Actions → Amostras das fontes → Run workflow) e baixe o artifact.
+on:
+  workflow_dispatch:
+
+jobs:
+  amostras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m coletor amostras --destino amostras
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amostras
+          path: amostras/
+          retention-days: 7
