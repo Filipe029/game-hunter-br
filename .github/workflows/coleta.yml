@@ -10,31 +10,79 @@ on:
   workflow_dispatch:          # botão "Run workflow" para coleta manual (RF05)
     inputs:
       max_paginas:
-        description: "Limite de páginas por categoria (vazio = todas)"
+        description: "Limite de páginas por loja na Steam e no CheapShark (vazio = todas)"
         required: false
         default: ""
+      limite_detalhes:
+        description: "Quantos jogos detalhar nesta rodada"
+        required: false
+        default: "300"
 
 concurrency:
   group: coleta
   cancel-in-progress: false
 
+# Um job por fonte: a falha de uma não interrompe as outras (RNF09), e cada
+# falha aparece separada no e-mail do GitHub (RF41).
+env:
+  DATABASE_URL: ${{ secrets.DATABASE_URL }}
+  MAX_PAGINAS: ${{ inputs.max_paginas }}
+
 jobs:
+  cambio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m coletor cambio
+
+  cheapshark:
+    needs: cambio              # usa a cotação do dia para o preço em R$ (RN04)
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TIMEOUT: "90"            # o CheapShark às vezes demora para responder
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m coletor cheapshark ${MAX_PAGINAS:+--max-paginas "$MAX_PAGINAS"}
+
   steam:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
-      - name: Coletar Steam
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: |
-          if [ -n "${{ inputs.max_paginas }}" ]; then
-            python -m coletor steam --max-paginas "${{ inputs.max_paginas }}"
-          else
-            python -m coletor steam
-          fi
+      - run: python -m coletor steam ${MAX_PAGINAS:+--max-paginas "$MAX_PAGINAS"}
+
+  gratis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m coletor gratis
+
+  detalhes:
+    needs: steam               # depois da Steam, para não somar requisições à loja
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LIMITE: ${{ inputs.limite_detalhes || '300' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m coletor detalhes --limite "$LIMITE"
