@@ -53,6 +53,14 @@ def _inteiro(valor: Any) -> int | None:
     return numero or None
 
 
+def _capa(item: dict) -> str | None:
+    """Capa grande da Steam (460×215) quando há AppID; senão a miniatura do CheapShark (231×87)."""
+    app_id = _inteiro(item.get("steamAppID"))
+    if app_id:
+        return f"https://cdn.cloudflare.steamstatic.com/steam/apps/{app_id}/header.jpg"
+    return item.get("thumb") or None
+
+
 def ler_ofertas(dados: Any) -> list[Oferta]:
     ofertas: list[Oferta] = []
     for item in dados or []:
@@ -80,7 +88,7 @@ def ler_ofertas(dados: Any) -> list[Oferta]:
             desconto_pct=min(desconto, 100),
             url=URL_REDIRECIONAR.format(item["dealID"]),
             steam_app_id=_inteiro(item.get("steamAppID")),
-            imagem=item.get("thumb") or None,
+            imagem=_capa(item),
             avaliacoes_qtd=_inteiro(item.get("steamRatingCount")),
             avaliacoes_pct=_inteiro(item.get("steamRatingPercent")),
             avaliacoes_rotulo=item.get("steamRatingText") or None,

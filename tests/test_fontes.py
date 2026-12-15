@@ -43,6 +43,9 @@ def test_cheapshark_ofertas():
     assert primeira.desconto_pct == 95 and primeira.steam_app_id == 315210
     assert primeira.avaliacoes_qtd == 7859 and primeira.avaliacoes_pct == 62
     assert primeira.url.startswith("https://www.cheapshark.com/redirect?dealID=")
+    assert primeira.imagem == "https://cdn.cloudflare.steamstatic.com/steam/apps/315210/header.jpg"
+    sem_appid = next(o for o in ofertas if o.steam_app_id is None)
+    assert sem_appid.imagem and "steamstatic.com/steam/apps" not in sem_appid.imagem
     assert any(o.steam_app_id is None for o in ofertas)  # nem toda oferta tem AppID
     assert all(o.fonte == "cheapshark" and 0 < o.desconto_pct <= 100 for o in ofertas)
 
