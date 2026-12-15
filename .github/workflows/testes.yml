@@ -25,3 +25,22 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - run: pytest
+
+  site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # Sem as variáveis do Supabase o build sai vazio, mas valida a pré-renderização
+      - run: npm run build

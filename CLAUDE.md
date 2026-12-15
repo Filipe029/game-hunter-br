@@ -13,7 +13,11 @@
 
 ## Situação atual
 
-Etapa 2 (Demais fontes): coletores da Steam, CheapShark, jogos grátis (Epic e GamerPower), cotação do
+Etapa 3 (Consulta): site Next.js em `site/` (ver `site/README.md`), lendo as funções SQL da migração 3.
+O Next.js instalado (16.x) tem APIs novas: leia `site/AGENTS.md` e `site/node_modules/next/dist/docs/` antes de
+mexer no site. Visual: siga `.superdesign/design-system.md`.
+
+Já no ar (etapas 1 e 2): coletores da Steam, CheapShark, jogos grátis (Epic e GamerPower), cotação do
 dólar e detalhes dos jogos, um job por fonte no GitHub Actions. Detalhes no [README.md](README.md).
 A rede de trabalho bloqueia a Steam e o CheapShark: teste os leitores com as fixtures e rode as coletas
 pelo GitHub Actions.
@@ -32,4 +36,5 @@ pelo GitHub Actions.
 .venv\Scripts\activate
 pytest                                            # testes (os de banco exigem TEST_DATABASE_URL)
 python -m coletor steam --simular --max-paginas 1 # busca sem gravar
+cd site; npm test; npm run lint; npm run typecheck; npm run build
 ```

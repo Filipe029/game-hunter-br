@@ -4,8 +4,8 @@ Caça promoções de jogos de PC: coleta **todas** as promoções da Steam, das 
 cobertas pelo CheapShark (Epic, GOG, Fanatical…) e os jogos grátis, guarda o
 **histórico de preços** e mostra tudo num site com busca e filtros.
 
-> **Etapas 1 e 2 (este código):** banco de dados + coletores rodando sozinhos no
-> GitHub Actions duas vezes por dia. A constituição do projeto é o
+> **Etapas 1 a 3 (este código):** banco de dados + coletores rodando sozinhos no
+> GitHub Actions duas vezes por dia + o site (pasta `site/`, publicado na Vercel). A constituição do projeto é o
 > [REQUISITOS.md](REQUISITOS.md).
 
 ## Como funciona
@@ -173,8 +173,13 @@ tests/               testes (pytest)
 .github/workflows/   coleta agendada e testes
 ```
 
+## Site
+
+O site (Next.js) fica em [`site/`](site/README.md): listagem com busca, filtros e
+ordenação, página do jogo com gráfico do histórico e "Grátis agora". Para rodar,
+testar e publicar na Vercel, veja o [README do site](site/README.md).
+
 ## Próximas etapas
 
-3. Site (Next.js) com busca, filtros e gráfico de preços
 4. Login, lista de desejos e coleções
 5. Notificações no celular e no navegador

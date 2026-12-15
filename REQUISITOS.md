@@ -9,10 +9,10 @@ Sistema web para coletar, consultar e acompanhar promoções de jogos de PC, com
 
 | Item | Informação |
 |---|---|
-| Versão | 1.2 |
+| Versão | 1.3 |
 | Data | 15/12/2026 |
 | Autor | Filipe Farias Brasil de Oliveira |
-| Situação | Decisões P1 a P6 tomadas; pendência P7 aberta (seção 11) |
+| Situação | Decisões P1 a P6 e P8 a P10 tomadas; pendência P7 aberta (seção 11) |
 | Nome do sistema | Game Hunter BR |
 
 ## Sumário
@@ -291,6 +291,9 @@ Limites verificados em 15/12/2026. Eles decidem até onde o sistema cresce sem c
 | P4 | Remetente dos e-mails. | Adiado. Alertas só por notificação. Para a fase pública, opção grátis: domínio do GitHub Student Developer Pack + Resend. |
 | P5 | Limites por usuário (RN12). | Mantidos: 1.000 jogos na lista e 20 coleções, revisados com o uso real. |
 | P6 | De onde vêm as tags dos jogos (RF08, RF14)? | Das categorias da API da Steam (Um jogador, Cooperativo, Suporte a controle...). As tags da comunidade (Roguelike, Mundo aberto...) só existem na página HTML de cada jogo e ficam para depois. |
+| P8 | Na listagem, o mesmo jogo em várias lojas aparece quantas vezes? | Uma vez: um card por jogo, com o menor preço em R$ entre as lojas e "+N lojas". A comparação completa fica na página do jogo (RF21). |
+| P9 | Identidade visual (complementa P2). | Direção "caçador/radar": verde-lima sobre grafite, logo com mira, "G" e direcional (`.superdesign/brand/`). O selo de desconto muda de cor em 4 faixas pelo %: Leve (até 29%), Boa (30–59%), Ótima (60–79%) e Imperdível (80% ou mais). Detalhes em `.superdesign/design-system.md`. |
+| P10 | Brinde grátis por tempo limitado conta como menor preço histórico (RN04)? | Não. Preços R$ 0 de brindes ficam fora do cálculo; senão todo jogo já dado de graça teria "menor preço" R$ 0 para sempre. O jogo grátis aparece com o selo "Grátis" e na tela "Grátis agora". |
 
 **Pendências**
 
